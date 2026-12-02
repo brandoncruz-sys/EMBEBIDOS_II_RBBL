@@ -1,0 +1,6 @@
+touch color
+echo "Azul" > color
+mkdir colors
+mv color colors/
+echo "Rojo" >> colors/color
+cat colors/color
