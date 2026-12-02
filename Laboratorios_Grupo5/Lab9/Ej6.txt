@@ -1,0 +1,5 @@
+El robot puede encontrar objetos utilizando una cámara conectada a la Raspberry Pi. Mediante OpenCV, el sistema procesa las imágenes y detecta los objetos que se encuentran en movimiento.
+
+Cuando no detecta ningún objeto, la Raspberry Pi envía una orden a la Pico 2 W para que active los dos motores y haga girar lentamente al robot. De esta manera, la cámara puede observar diferentes direcciones hasta encontrar un objeto.
+
+Cuando detecta un objeto, el robot deja de girar y comienza a desplazarse hacia él.
