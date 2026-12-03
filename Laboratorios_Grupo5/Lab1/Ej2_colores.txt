@@ -1,0 +1,7 @@
+touch color
+nano color
+mkdir colors
+mv color colors
+cd colors
+nano color
+cat color
