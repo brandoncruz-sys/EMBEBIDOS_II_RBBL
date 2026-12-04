@@ -5,12 +5,10 @@ import time
 
 from ai_edge_litert.interpreter import Interpreter
 
-# CONEXION CON PICO
 pico= serial.Serial("/dev/serial0",9600,timeout=0.1)
 
 time.sleep(2)
 
-# CARGAR MODELO
 interpreter = Interpreter(
     model_path="../modelos/modelo_botellas.tflite"
 )
@@ -22,10 +20,10 @@ salida = interpreter.get_output_details()
 
 print("Modelo cargado")
 
-# CLASES
+
 clases = ["Coca-Cola", "Fanta", "Salvietti", "Sprite"]
 
-# CAMARA
+
 camara = cv2.VideoCapture(0)
 
 if not camara.isOpened():
@@ -43,7 +41,7 @@ tiempo_sin_botella = None
 ultimo_led = ""
 ultimo_motor = ""
 
-# BUCLE PRINCIPAL
+
 while True:
 
     correcto, imagen = camara.read()
@@ -53,14 +51,14 @@ while True:
 
     ahora = time.time()
 
-    # SI NO TENEMOS FONDO
+
     if fondo is None:
 
         cv2.putText(imagen,"Presiona B con el fondo vacio",(20, 40),cv2.FONT_HERSHEY_SIMPLEX,0.7,(0, 255, 255),2)
 
     else:
 
-        # COMPARAR CON EL FONDO
+
         gris = cv2.cvtColor(imagen, cv2.COLOR_BGR2GRAY)
 
         diferencia = cv2.absdiff(gris, fondo)
@@ -75,7 +73,7 @@ while True:
 
             tiempo_sin_botella = None
 
-            # PREPARAR IMAGEN
+
             img = cv2.resize(imagen, (224, 224))
 
             img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
@@ -84,7 +82,7 @@ while True:
 
             img = np.expand_dims(img, axis=0)
 
-            # CLASIFICAR
+
             interpreter.set_tensor(
                 entrada[0]["index"], img
             )
@@ -101,7 +99,7 @@ while True:
 
             confianza = resultado[indice] * 100
 
-            # ACCIONES
+
             if confianza >= 60:
 
                 if nombre == "Coca-Cola":
@@ -120,7 +118,7 @@ while True:
                 pico.write((comando + "\n").encode())
                 ultimo_led = comando
 
-            # APAGAR MOTOR
+
             if ultimo_motor != "M0":
                 pico.write(b"M0\n")
                 ultimo_motor = "M0"
@@ -139,16 +137,16 @@ while True:
 
         else:
 
-            # NO HAY BOTELLA
+
             if tiempo_sin_botella is None:
                 tiempo_sin_botella = ahora
 
-            # CAMBIAR LEDS A 3 SEGUNDOS
+
             if ultimo_led != "O":
                 pico.write(b"O\n")
                 ultimo_led = "O"
 
-            # ESPERAR 3 SEGUNDOS
+
             if ahora - tiempo_sin_botella >= 3:
 
                 if ultimo_motor != "M50":
@@ -179,7 +177,7 @@ while True:
 
     tecla = cv2.waitKey(1) & 0xFF
 
-    # CAPTURAR FONDO
+
     if tecla == ord("b"):
 
         fondo = cv2.cvtColor(
@@ -194,12 +192,12 @@ while True:
 
         print("Fondo guardado")
 
-    # SALIR
+
     elif tecla == ord("q"):
         break
 
 
-# FINALIZAR
+
 pico.write(b"M0\n")
 pico.write(b"OFF\n")
 
