@@ -8,69 +8,78 @@ led_fanta = Pin(26, Pin.OUT)
 
 in1 = Pin(6, Pin.OUT)
 in2 = Pin(7, Pin.OUT)
-in3 = Pin(8, Pin.OUT)
-in4 = Pin(9, Pin.OUT)
-
 ena = PWM(Pin(10))
-enb = PWM(Pin(11))
 ena.freq(1000)
-enb.freq(1000)
 
-VELOCIDAD = 52428  
+VELOCIDAD_50 = 32768  
 
 
-comando = ""
+modo_led = ""
 encendido = False
 
-def apagar_salidas():
+def apagar_leds():
     led_coca.value(0)
     led_fanta.value(0)
-    ena.duty_u16(0)
-    enb.duty_u16(0)
-    in1.value(0)
-    in2.value(0)
-    in3.value(0)
-    in4.value(0)
 
 
 def parpadear(timer):
     global encendido
+    apagar_leds()
     
-    apagar_salidas()
-    
-
-
+    if modo_led == "":
+        return
 
     encendido = not encendido
     
     if encendido:
-        if comando == "C":
+        if modo_led == "C":
             led_coca.value(1)
-        elif comando == "F":
+        elif modo_led == "F":
             led_fanta.value(1)
-        elif comando == "S":
-            in1.value(1)
-            ena.duty_u16(VELOCIDAD)
-        elif comando == "V" or comando == "0":
-            in3.value(1)
-            enb.duty_u16(VELOCIDAD)
-
+        elif modo_led == "O":
+            
+            led_coca.value(1)
+            led_fanta.value(1)
 
 reloj = Timer()
-reloj.init(period=500, mode=Timer.PERIODIC, callback=parpadear)
 
-apagar_salidas()
+
+def cambiar_velocidad(ms):
+    reloj.init(period=ms, mode=Timer.PERIODIC, callback=parpadear)
+
+
+cambiar_velocidad(500)
+
 
 while True:
     if uart.any():
         dato = uart.readline()
         if dato:
-            letra = dato.decode().strip().upper()
+            orden = dato.decode().strip().upper()
             
-            if letra in ("C", "F", "S", "V", "0"):
-                comando = letra
-            else:
-                comando = ""
-                apagar_salidas()
+            
+            if orden == "C" or orden == "F":
+                modo_led = orden
+                cambiar_velocidad(500)  
+                
+            elif orden == "O":
+                modo_led = "O"
+                cambiar_velocidad(200)  
+                
+            
+            elif orden == "M50":
+                in1.value(1)
+                in2.value(0)
+                ena.duty_u16(VELOCIDAD_50)
+                
+            elif orden == "M0":
+                in1.value(0)
+                in2.value(0)
+                ena.duty_u16(0)
+                
+            elif orden == "OFF":
+                modo_led = ""
+                apagar_leds()
+                ena.duty_u16(0)
                 
     time.sleep(0.05)
